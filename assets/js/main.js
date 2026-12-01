@@ -73,7 +73,7 @@ function renderTickets(container) {
         container.innerHTML = `
             <div class="col-12 text-center text-secondary py-5">
                 <i class="bi bi-ticket-perforated fs-1 d-block mb-2"></i>
-                <p>No tenés entradas compradas todavía. ¡Andá a ver una peli! 🍿</p>
+                <p>No tenés entradas compradas todavía. ¡Andá a ver una peli!</p>
             </div>`;
         return;
     }
@@ -128,7 +128,7 @@ function handleGlobalClick(e) {
         setRating(movieId, value);
         const wrap = star.closest('.d-flex');
         if (wrap) wrap.outerHTML = starsHTML(movieId, true);
-        showToast(`Calificaste con ${value} estrella${value > 1 ? 's' : ''} ⭐`, 'success');
+        showToast(`Calificaste con ${value} estrella${value > 1 ? 's' : ''}`, 'success');
         return;
     }
 
@@ -180,7 +180,7 @@ function handleGlobalClick(e) {
         }
 
         localStorage.setItem('cineapp_cart', JSON.stringify(cart));
-        showToast(`¡${name} agregado al carrito! 🍿`, 'success');
+        showToast(`¡${name} agregado al carrito!`, 'success');
         
         // Si el carrito está abierto, lo actualizamos
         if (document.getElementById('snackCartModal').classList.contains('show')) {
@@ -211,7 +211,7 @@ function renderSnackCart() {
     if (!container) return;
 
     if (cart.length === 0) {
-        container.innerHTML = `<p class="text-center text-secondary py-4">Tu carrito está vacío 🍿</p>`;
+        container.innerHTML = `<p class="text-center text-secondary py-4">Tu carrito está vacío xD</p>`;
         return;
     }
 
