@@ -59,7 +59,7 @@ export function renderPopcorn(container) {
                 
                 <h5 class="mb-1 mt-3">${item.name}</h5>
                 <p class="text-secondary small mb-2">${item.desc}</p>
-                <div class="popcorn-price">$${item.price.toFixed(2)}</div>
+                <div class="popcorn-price">${item.price.toFixed(2)}Bs</div>
                 <button class="btn btn-outline-danger btn-sm mt-2" data-buy="${item.id}" data-name="${item.name}" data-price="${item.price}">
                     <i class="bi bi-cart-plus"></i> Agregar
                 </button>

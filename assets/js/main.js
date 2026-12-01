@@ -89,7 +89,7 @@ function renderTickets(container) {
                     <h5 class="card-title text-warning">${c.title}</h5>
                     <p class="mb-1"><i class="bi bi-clock me-2"></i> ${c.horario} hs</p>
                     <p class="mb-1"><i class="bi bi-person-video me-2"></i> ${c.cantidad} entrada(s)</p>
-                    <p class="mb-0"><i class="bi bi-currency-dollar me-2"></i> Total: ${c.total.toFixed(2)}</p>
+                    <p class="mb-0"><i class="bi bi-currency-dollar me-2"></i> Total: ${c.total.toFixed(2)}Bs</p>
                 </div>
                 <div class="card-footer border-danger bg-transparent text-end">
                     <button class="btn btn-sm btn-outline-danger" data-cancel="${c.id_ticket}">
@@ -225,10 +225,10 @@ function renderSnackCart() {
             <li class="list-group-item bg-dark text-light border-secondary d-flex justify-content-between align-items-center">
                 <div>
                     <h6 class="mb-0 text-warning">${item.name}</h6>
-                    <small class="text-secondary">$${item.price.toFixed(2)} x ${item.quantity}</small>
+                    <small class="text-secondary">${item.price.toFixed(2)}Bs x ${item.quantity}Bs</small>
                 </div>
                 <div>
-                    <span class="text-success fw-bold me-3">$${subtotal.toFixed(2)}</span>
+                    <span class="text-success fw-bold me-3">${subtotal.toFixed(2)}Bs</span>
                     <button class="btn btn-sm btn-outline-danger" onclick="removeSnack(${item.id})">
                         <i class="bi bi-trash"></i>
                     </button>
@@ -240,7 +240,7 @@ function renderSnackCart() {
     html += `</ul>
         <div class="d-flex justify-content-between align-items-center mt-3 border-top border-secondary pt-3">
             <h5 class="mb-0">Total:</h5>
-            <h4 class="mb-0 text-success">$${total.toFixed(2)}</h4>
+            <h4 class="mb-0 text-success">${total.toFixed(2)}Bs</h4>
         </div>`;
     
     container.innerHTML = html;

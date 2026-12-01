@@ -11,10 +11,10 @@ export function openPaymentModal() {
             <div class="card-body">
                 <h5 class="card-title text-danger mb-3">Resumen de compra</h5>
                 <p class="mb-1"><strong>Peli:</strong> ${reserva.title}</p>
-                <p class="mb-1"><strong>Horario:</strong> ${reserva.horario} hs</p>
+                <p class="mb-1"><strong>Horario:</strong> ${reserva.horario}Bs</p>
                 <p class="mb-1"><strong>Entradas:</strong> ${reserva.cantidad}</p>
                 <hr class="border-secondary">
-                <h4 class="text-success text-end mb-0">Total: $${reserva.total.toFixed(2)}</h4>
+                <h4 class="text-success text-end mb-0">Total: ${reserva.total.toFixed(2)}Bs</h4>
             </div>
         </div>
 
@@ -38,7 +38,7 @@ export function openPaymentModal() {
                 </div>
             </div>
             <button type="submit" class="btn btn-success w-100 btn-lg mt-3" id="btnPagar">
-                Pagar $${reserva.total.toFixed(2)}
+                Pagar ${reserva.total.toFixed(2)}Bs
             </button>
         </form>
     `;

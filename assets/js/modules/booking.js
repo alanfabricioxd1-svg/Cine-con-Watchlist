@@ -28,7 +28,7 @@ export function openBookingModal(movieId) {
         </div>
         <div class="alert alert-dark border-secondary d-flex justify-content-between align-items-center">
             <span>Precio por entrada:</span>
-            <strong class="text-warning fs-5">$5.00</strong>
+            <strong class="text-warning fs-5">50.00 Bs</strong>
         </div>
         <button class="btn btn-danger w-100 btn-lg" id="btnConfirmarReserva">
             Continuar al Pago <i class="bi bi-arrow-right"></i>
@@ -47,7 +47,7 @@ export function openBookingModal(movieId) {
             title: movie.title,
             horario: horario,
             cantidad: cantidad,
-            total: cantidad * 5.00
+            total: cantidad * 50.00
         });
 
         bookingModal.hide();
