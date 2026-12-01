@@ -8,22 +8,30 @@ import { MOVIES } from './modules/data.js';
 import { setRating, starsHTML } from './modules/rating.js';
 import { openBookingModal } from './modules/booking.js';
 
-// cuerpo de javascript
-
 document.addEventListener('DOMContentLoaded', () => {
     initTheme();
     initModal();
 
+    // Renderizar las secciones principales
     renderHero(document.getElementById('hero'));
     renderRows(document.getElementById('sectionHome'));
     renderPopcorn(document.getElementById('popcornGrid'));
     renderWatchlist(document.getElementById('watchlistGrid'));
 
+    // Botón para abrir el carrito de snacks
+    document.getElementById('btnOpenSnackCart')?.addEventListener('click', (e) => {
+        e.preventDefault();
+        renderSnackCart();
+        new bootstrap.Modal(document.getElementById('snackCartModal')).show();
+    });
+
+    // Iniciar buscador
     initSearch((results) => {
         switchSection('search');
         renderGrid(document.getElementById('searchGrid'), results);
     });
 
+    // Navegación del Navbar
     document.querySelectorAll('[data-section]').forEach(link => {
         link.addEventListener('click', (e) => {
             e.preventDefault();
@@ -31,12 +39,13 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     });
 
+    // Escuchar TODOS los clics de la página (delegación de eventos)
     document.body.addEventListener('click', handleGlobalClick);
 });
 
-function switchSection(section) {
-    console.log("Cambiando a la sección:", section); // <-- Esto nos dirá si el botón funciona
+// funciones d navegación
 
+function switchSection(section) {
     ['home', 'watchlist', 'search', 'popcorn', 'tickets'].forEach(s => {
         const el = document.getElementById(`section${capitalize(s)}`);
         if (el) el.classList.toggle('d-none', s !== section);
@@ -54,15 +63,17 @@ function switchSection(section) {
         renderTickets(document.getElementById('ticketsGrid'));
     }
 }
+
+function capitalize(str) { return str.charAt(0).toUpperCase() + str.slice(1); }
+
 function renderTickets(container) {
-    // Leemos del localStorage directo para evitar problemas
     const compras = JSON.parse(localStorage.getItem('historial_compras')) || [];
     
     if (compras.length === 0) {
         container.innerHTML = `
             <div class="col-12 text-center text-secondary py-5">
                 <i class="bi bi-ticket-perforated fs-1 d-block mb-2"></i>
-                <p>No tenés entradas compradas todavía. ¡Andá a ver una peli!</p>
+                <p>No tenés entradas compradas todavía. ¡Andá a ver una peli! 🍿</p>
             </div>`;
         return;
     }
@@ -80,7 +91,6 @@ function renderTickets(container) {
                     <p class="mb-1"><i class="bi bi-person-video me-2"></i> ${c.cantidad} entrada(s)</p>
                     <p class="mb-0"><i class="bi bi-currency-dollar me-2"></i> Total: ${c.total.toFixed(2)}</p>
                 </div>
-                <!-- NUEVO: Botón de cancelar compra -->
                 <div class="card-footer border-danger bg-transparent text-end">
                     <button class="btn btn-sm btn-outline-danger" data-cancel="${c.id_ticket}">
                         <i class="bi bi-x-circle me-1"></i> Cancelar Compra
@@ -91,35 +101,25 @@ function renderTickets(container) {
     `).join('');
 }
 
-function capitalize(str) { return str.charAt(0).toUpperCase() + str.slice(1); }
+// logica
 
 function handleGlobalClick(e) {
-        // NUEVO: Cancelar un ticket
+    // 1. CANCELAR TICKET
     const cancelBtn = e.target.closest('[data-cancel]');
     if (cancelBtn) {
         e.stopPropagation();
-        
-        // Le pedimos confirmación al usuario
-        if (confirm('¿Estás seguro de que querés cancelar esta compra?')) {
+        if (confirm('¿Estás seguro de que querés cancelar esta compra? 🍿')) {
             const ticketId = Number(cancelBtn.dataset.cancel);
-            
-            // Traemos las compras guardadas
             let compras = JSON.parse(localStorage.getItem('historial_compras')) || [];
-            
-            // Filtramos para sacar el ticket que queremos borrar
             compras = compras.filter(c => c.id_ticket !== ticketId);
-            
-            // Guardamos la nueva lista sin ese ticket
             localStorage.setItem('historial_compras', JSON.stringify(compras));
-            
-            // Volvemos a pintar la pantalla para que desaparezca la tarjeta
             renderTickets(document.getElementById('ticketsGrid'));
-            
-            // Mostramos el mensajito
             showToast('Compra cancelada con éxito', 'info');
         }
         return;
     }
+
+    // 2. calificación
     const star = e.target.closest('[data-rate]');
     if (star) {
         e.stopPropagation();
@@ -128,10 +128,23 @@ function handleGlobalClick(e) {
         setRating(movieId, value);
         const wrap = star.closest('.d-flex');
         if (wrap) wrap.outerHTML = starsHTML(movieId, true);
-        showToast(`Calificaste con ${value} estrella${value > 1 ? 's' : ''}`, 'success');
+        showToast(`Calificaste con ${value} estrella${value > 1 ? 's' : ''} ⭐`, 'success');
         return;
     }
 
+    // 3. compra de entradas
+    const bookBtn = e.target.closest('[data-book]');
+    if (bookBtn) {
+        e.stopPropagation();
+        const modalPeli = bootstrap.Modal.getInstance(document.getElementById('movieModal'));
+        if (modalPeli) modalPeli.hide();
+        setTimeout(() => {
+            openBookingModal(bookBtn.dataset.book);
+        }, 400);
+        return;
+    }
+
+    // 4. agregar y quitar
     const favBtn = e.target.closest('[data-fav]');
     if (favBtn) {
         e.stopPropagation();
@@ -149,41 +162,105 @@ function handleGlobalClick(e) {
         return;
     }
 
+    // 5. compra de palomitas
     const buy = e.target.closest('[data-buy]');
     if (buy) {
         e.stopPropagation();
-        showToast('¡Agregado al carrito de snacks!', 'success');
-        return;
-    }
-        // Si el usuario hace clic en "Comprar Entradas"
-    const bookBtn = e.target.closest('[data-book]');
-    if (bookBtn) {
-        e.stopPropagation();
-        // Cerramos el modal de la peli
-        const modalPeli = bootstrap.Modal.getInstance(document.getElementById('movieModal'));
-        if (modalPeli) modalPeli.hide();
+        const id = Number(buy.dataset.buy);
+        const name = buy.dataset.name;
+        const price = Number(buy.dataset.price);
+
+        let cart = JSON.parse(localStorage.getItem('cineapp_cart')) || [];
+        const existingItem = cart.find(item => item.id === id);
+
+        if (existingItem) {
+            existingItem.quantity += 1;
+        } else {
+            cart.push({ id, name, price, quantity: 1 });
+        }
+
+        localStorage.setItem('cineapp_cart', JSON.stringify(cart));
+        showToast(`¡${name} agregado al carrito! 🍿`, 'success');
         
-        // Abrimos el de reserva con una pequeña pausa
-        setTimeout(() => {
-            openBookingModal(bookBtn.dataset.book);
-        }, 400);
+        // Si el carrito está abierto, lo actualizamos
+        if (document.getElementById('snackCartModal').classList.contains('show')) {
+            renderSnackCart();
+        }
         return;
     }
+
+    // 6. boton ver más dle hero
     const openBtn = e.target.closest('[data-open]');
     if (openBtn) {
         openMovieModal(openBtn.dataset.open);
         return;
     }
 
+    // 7. modal
     const card = e.target.closest('.movie-card');
     if (card && card.dataset.id) {
         openMovieModal(card.dataset.id);
     }
 }
 
+// carrito de snacks
+function renderSnackCart() {
+    const cart = JSON.parse(localStorage.getItem('cineapp_cart')) || [];
+    const container = document.getElementById('snackCartBody');
+    
+    if (!container) return;
+
+    if (cart.length === 0) {
+        container.innerHTML = `<p class="text-center text-secondary py-4">Tu carrito está vacío 🍿</p>`;
+        return;
+    }
+
+    let total = 0;
+    let html = `<ul class="list-group list-group-flush bg-transparent mb-3">`;
+    
+    cart.forEach(item => {
+        const subtotal = item.price * item.quantity;
+        total += subtotal;
+        html += `
+            <li class="list-group-item bg-dark text-light border-secondary d-flex justify-content-between align-items-center">
+                <div>
+                    <h6 class="mb-0 text-warning">${item.name}</h6>
+                    <small class="text-secondary">$${item.price.toFixed(2)} x ${item.quantity}</small>
+                </div>
+                <div>
+                    <span class="text-success fw-bold me-3">$${subtotal.toFixed(2)}</span>
+                    <button class="btn btn-sm btn-outline-danger" onclick="removeSnack(${item.id})">
+                        <i class="bi bi-trash"></i>
+                    </button>
+                </div>
+            </li>
+        `;
+    });
+    
+    html += `</ul>
+        <div class="d-flex justify-content-between align-items-center mt-3 border-top border-secondary pt-3">
+            <h5 class="mb-0">Total:</h5>
+            <h4 class="mb-0 text-success">$${total.toFixed(2)}</h4>
+        </div>`;
+    
+    container.innerHTML = html;
+}
+
+window.removeSnack = function(id) {
+    let cart = JSON.parse(localStorage.getItem('cineapp_cart')) || [];
+    cart = cart.filter(item => item.id !== id);
+    localStorage.setItem('cineapp_cart', JSON.stringify(cart));
+    renderSnackCart();
+    showToast('Snack eliminado del carrito', 'info');
+};
+
+// modo oscuro y claro
+
 function initTheme() {
     const html = document.documentElement;
     const btn = document.getElementById('themeToggle');
+    if (!btn) return;
+    
     const saved = storage.getTheme();
     html.setAttribute('data-bs-theme', saved);
 

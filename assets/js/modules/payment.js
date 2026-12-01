@@ -1,6 +1,7 @@
 import { storage } from './storage.js';
 import { showToast } from './ui.js';
 
+// pagos
 export function openPaymentModal() {
     const reserva = storage.get('reserva_temp');
     if (!reserva) return;

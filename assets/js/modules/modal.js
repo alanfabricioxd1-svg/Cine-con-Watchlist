@@ -2,6 +2,7 @@ import { MOVIES } from './data.js';
 import { storage } from './storage.js';
 import { starsHTML } from './rating.js';
 
+// ventana flotante 
 let modalInstance = null;
 
 export function initModal() {

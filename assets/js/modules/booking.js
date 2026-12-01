@@ -2,6 +2,7 @@ import { MOVIES } from './data.js';
 import { storage } from './storage.js';
 import { openPaymentModal } from './payment.js';
 
+// reservas
 export function openBookingModal(movieId) {
     const movie = MOVIES.find(m => m.id === Number(movieId));
     if (!movie) return;
@@ -27,7 +28,7 @@ export function openBookingModal(movieId) {
         </div>
         <div class="alert alert-dark border-secondary d-flex justify-content-between align-items-center">
             <span>Precio por entrada:</span>
-            <strong class="text-warning fs-5">50</strong>
+            <strong class="text-warning fs-5">$5.00</strong>
         </div>
         <button class="btn btn-danger w-100 btn-lg" id="btnConfirmarReserva">
             Continuar al Pago <i class="bi bi-arrow-right"></i>
@@ -41,16 +42,15 @@ export function openBookingModal(movieId) {
         const horario = document.getElementById('selectHorario').value;
         const cantidad = parseInt(document.getElementById('cantidadEntradas').value);
         
-        // Guardamos los datos temporalmente
         storage.set('reserva_temp', {
             movieId: movie.id,
             title: movie.title,
             horario: horario,
             cantidad: cantidad,
-            total: cantidad * 50.00
+            total: cantidad * 5.00
         });
 
         bookingModal.hide();
-        setTimeout(() => openPaymentModal(), 400); // Pequeña pausa para que no choquen los modales
+        setTimeout(() => openPaymentModal(), 400);
     };
 }
